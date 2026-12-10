@@ -14,12 +14,17 @@ You can work in Python or in YAML. In either case you describe the preprocessing
 
 ## Install
 
+The package is published internally as GitHub Releases. It is **not** on public PyPI, so always install from the repository and pin a release tag:
+
 ```bash
-pip install dsc-ml-package                  # core: pandas, scikit-learn, imbalanced-learn
-pip install "dsc-ml-package[tune,boost]"    # + Optuna and XGBoost/LightGBM/CatBoost
-pip install "dsc-ml-package[snowflake]"     # + registry/deploy/monitor/alerts
-pip install "dsc-ml-package[all]"
+REPO=git+https://github.com/global-commercial-data-science/dsc_ml_package
+pip install "dsc-ml-package @ $REPO@v0.1.0"                 # core: pandas, scikit-learn, imbalanced-learn
+pip install "dsc-ml-package[tune,boost] @ $REPO@v0.1.0"     # + Optuna and XGBoost/LightGBM/CatBoost
+pip install "dsc-ml-package[snowflake] @ $REPO@v0.1.0"      # + registry/deploy/monitor/alerts
+pip install "dsc-ml-package[all] @ $REPO@v0.1.0"
 ```
+
+In a `requirements.txt` or `pyproject.toml`, use `dsc-ml-package[tune] @ git+https://github.com/global-commercial-data-science/dsc_ml_package@v0.1.0`. The built wheel is also attached to each [release](https://github.com/global-commercial-data-science/dsc_ml_package/releases).
 
 | Extra | Adds |
 | --- | --- |
@@ -182,6 +187,14 @@ The session is resolved in this order:
 3. `SNOWFLAKE_CONNECTION_NAME` / `connections.toml`.
 
 > The Snowflake calls are written against snowflake-ml-python 1.7+. Before relying on them in production, check them against the version your account runs. Keyword arguments that the installed version does not accept are dropped, and a warning is logged.
+
+## Releasing
+
+1. Bump `__version__` in `src/dsc_ml_package/__init__.py` and add a section to `CHANGELOG.md` in the same PR.
+2. After it merges, tag `main`: `git tag v0.2.0 && git push origin v0.2.0`.
+3. The `release` workflow checks that the tag matches the version, then lints, tests, builds and creates the GitHub Release with the wheel and sdist attached.
+   - Optional: set the repository variable `PACKAGE_INDEX_URL` (plus the `PACKAGE_INDEX_USER` / `PACKAGE_INDEX_TOKEN` secrets) to also upload to an internal package index.
+   - Optional: set `SNOWFLAKE_PACKAGE_STAGE` to copy the wheel to a Snowflake stage.
 
 ## Development
 

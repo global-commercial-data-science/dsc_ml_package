@@ -38,6 +38,10 @@ all = [
 ]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5", "build>=1.2"]
 
+[project.urls]
+Repository = "https://github.com/global-commercial-data-science/dsc_ml_package"
+Changelog = "https://github.com/global-commercial-data-science/dsc_ml_package/blob/main/CHANGELOG.md"
+
 [project.scripts]
 dsc-ml = "dsc_ml_package.cli:main"
 

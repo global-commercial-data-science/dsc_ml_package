@@ -29,6 +29,7 @@ All notable changes to this project are documented here. Versions follow [Semant
   - batch scoring TASKs;
   - native monitors plus a PSI/KS drift job;
   - ALERTs with Slack, email and GitHub dispatch notifications.
+- Internal release workflow: version tags create a GitHub Release with the wheel and sdist attached. Uploads to a package index and a Snowflake stage are optional.
 
 ### Scope
 - Tabular data only. Image and text classification are out of scope.
