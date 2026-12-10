@@ -1,0 +1,3 @@
+# Sensible defaults for most tabular problems.
+extends: _defaults
+preset_version: 1

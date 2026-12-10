@@ -1,0 +1,15 @@
+# Quick iteration: few trials, 3-fold CV, two strong candidates per task.
+extends: _defaults
+preset_version: 1
+candidates:
+  binary: [logistic, hist_gradient_boosting]
+  multiclass: [logistic, hist_gradient_boosting]
+  multilabel: [random_forest]
+  regression: [ridge, hist_gradient_boosting]
+  multioutput_regression: [ridge, random_forest]
+  clustering: [kmeans]
+  anomaly: [isolation_forest]
+optimize:
+  n_trials: 8
+  n_splits: 3
+  include_baselines: false

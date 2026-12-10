@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dsc-ml-package"
+dynamic = ["version"]
+description = "Composable AutoML building blocks (transformers, models, optimizer) with Snowflake registry, deployment, monitoring and alerting."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+authors = [{ name = "Data Science Platform Team" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Private :: Do Not Upload",
+]
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "scipy>=1.10",
+  "scikit-learn>=1.5",
+  "imbalanced-learn>=0.12",
+  "pyyaml>=6.0",
+  "joblib>=1.3",
+  "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+boost = ["xgboost>=2.0", "lightgbm>=4.0", "catboost>=1.2"]
+tune = ["optuna>=3.5"]
+cluster = ["kmodes>=0.12", "umap-learn>=0.5"]
+multilabel = ["iterative-stratification>=0.1.7"]
+explain = ["shap>=0.44"]
+dates = ["holidays>=0.40"]
+snowflake = ["snowflake-ml-python>=1.7", "snowflake-snowpark-python>=1.20"]
+all = [
+  "dsc-ml-package[boost,tune,cluster,multilabel,explain,dates,snowflake]",
+]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5", "build>=1.2"]
+
+[project.scripts]
+dsc-ml = "dsc_ml_package.cli:main"
+
+[project.entry-points."dsc_ml_package.components"]
+# Plugins register here, e.g.:  pricing = "pricing_features.components"
+
+[tool.hatch.version]
+path = "src/dsc_ml_package/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dsc_ml_package"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "CHANGELOG.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: longer end-to-end runs",
+  "snowflake: needs a live Snowflake account (SNOWFLAKE_CONNECTION_NAME)",
+]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 125
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008", "UP007", "UP045", "B905", "UP006", "UP035"]
+
+[tool.coverage.run]
+source = ["dsc_ml_package"]
+omit = ["*/optimize/backends/snowflake.py"]

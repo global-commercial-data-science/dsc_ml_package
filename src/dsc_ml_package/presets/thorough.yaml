@@ -1,0 +1,34 @@
+# Wider search: Bayesian optimisation, more candidates, ensembles, searched preprocessing.
+extends: _defaults
+preset_version: 1
+rows:
+  - drop_duplicates: {}
+  - drop_sparse_rows: { max_missing: 0.6 }
+columns:
+  - drop_sparse_columns: { max_missing: 0.6 }
+  - drop_identifiers: { unique_ratio: 0.95 }
+  - drop_constant: { max_top_share: 0.995 }
+  - drop_leakage: { method: single_feature_auc, threshold: 0.98, action: warn }
+features:
+  numeric:
+    impute: { strategy: { search: [median, mean, knn] }, add_indicator: auto }
+    scale: { search: [auto, robust, quantile_normal] }
+  categorical:
+    rare: { min_frequency: 0.01 }
+    encode: { low: onehot, high: { search: [target, frequency, catboost] }, cutoff: 15 }
+selection:
+  - drop_correlated: { method: spearman, threshold: 0.95 }
+candidates:
+  binary: [logistic, random_forest, extra_trees, hist_gradient_boosting, lightgbm, xgboost, catboost]
+  multiclass: [logistic, random_forest, extra_trees, hist_gradient_boosting, lightgbm, xgboost]
+  multilabel: [random_forest, extra_trees, logistic, lightgbm]
+  regression: [ridge, elastic_net, random_forest, extra_trees, hist_gradient_boosting, lightgbm, xgboost, catboost]
+  multioutput_regression: [ridge, random_forest, extra_trees, hist_gradient_boosting]
+  clustering: [kmeans, gaussian_mixture, birch, agglomerative, hdbscan]
+  anomaly: [isolation_forest, lof, one_class_svm, elliptic_envelope]
+optimize:
+  search: bayesian
+  n_trials: 60
+  time_budget: 2h
+  cv: repeated
+  ensemble_top_k: 3

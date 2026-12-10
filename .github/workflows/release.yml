@@ -1,0 +1,53 @@
+# Publishes on a version tag (v0.1.0, ...).
+# TODO: set the package index and Snowflake stage once decided — see the two placeholders below.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write   # GitHub OIDC -> Snowflake workload identity
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Check tag matches package version
+        run: |
+          v=$(python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('src/dsc_ml_package/__init__.py').read())[1])")
+          test "v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v$v"; exit 1; }
+      - run: pip install build twine && python -m build
+
+      # Placeholder 1: internal package index (Artifactory / CodeArtifact / Nexus ...)
+      - name: Publish to package index
+        if: ${{ vars.PACKAGE_INDEX_URL != '' }}
+        env:
+          TWINE_REPOSITORY_URL: ${{ vars.PACKAGE_INDEX_URL }}
+          TWINE_USERNAME: ${{ secrets.PACKAGE_INDEX_USER }}
+          TWINE_PASSWORD: ${{ secrets.PACKAGE_INDEX_TOKEN }}
+        run: twine upload dist/*
+
+      # Placeholder 2: Snowflake stage, so warehouse UDFs / notebooks can import the wheel
+      - name: Upload wheel to Snowflake stage
+        if: ${{ vars.SNOWFLAKE_PACKAGE_STAGE != '' }}
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: ${{ vars.SNOWFLAKE_CI_USER }}
+          SNOWFLAKE_ROLE: ${{ vars.SNOWFLAKE_CI_ROLE }}
+          STAGE: ${{ vars.SNOWFLAKE_PACKAGE_STAGE }}
+        run: |
+          pip install "snowflake-snowpark-python>=1.20"
+          python - <<'EOF'
+          import glob, os
+          from snowflake.snowpark import Session
+          s = Session.builder.configs({"account": os.environ["SNOWFLAKE_ACCOUNT"], "user": os.environ["SNOWFLAKE_USER"],
+                                       "role": os.environ["SNOWFLAKE_ROLE"], "authenticator": "WORKLOAD_IDENTITY",
+                                       "workload_identity_provider": "OIDC"}).create()
+          for f in glob.glob("dist/*.whl"):
+              s.file.put(f, f"@{os.environ['STAGE']}", auto_compress=False, overwrite=True)
+          EOF

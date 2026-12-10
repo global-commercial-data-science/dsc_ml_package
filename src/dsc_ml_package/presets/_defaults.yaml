@@ -1,0 +1,72 @@
+# Package defaults. Every preset extends this file; specs override presets.
+preset_version: 1
+task: auto
+target: null
+groups: null
+order_by: null
+
+schema:
+  overrides: {}
+  unique_ratio: 0.95
+  date_parse_ratio: 0.9
+  max_numeric_levels: 0
+
+rows:
+  - drop_duplicates: {}
+
+columns:
+  - drop_sparse_columns: { max_missing: 0.5 }
+  - drop_identifiers: { unique_ratio: 0.95 }
+  - drop_constant: { max_top_share: 1.0 }
+
+features:
+  numeric:
+    impute: { strategy: median, add_indicator: auto }
+    outliers: null
+    power: null
+    scale: auto              # none for tree/boosting models, standard otherwise
+  categorical:
+    rare: { min_frequency: 0.01 }
+    impute: { strategy: constant }
+    encode: { low: onehot, high: target, cutoff: 15, max_categories: null }
+  datetime:
+    parts: [year, month, day, dayofweek]
+    cyclical: true
+    elapsed_from: null
+  per_column: {}
+
+selection: []
+
+imbalance:
+  method: none
+  class_weight: null
+
+target_transform: null
+
+candidates:
+  binary: [logistic, random_forest, hist_gradient_boosting, lightgbm]
+  multiclass: [logistic, random_forest, hist_gradient_boosting, lightgbm]
+  multilabel: [random_forest, logistic, hist_gradient_boosting]
+  regression: [ridge, random_forest, hist_gradient_boosting, lightgbm]
+  multioutput_regression: [ridge, random_forest, hist_gradient_boosting]
+  clustering: [kmeans, gaussian_mixture, birch]
+  anomaly: [isolation_forest, lof]
+
+optimize:
+  scoring: null              # task default
+  refit_metric: null
+  search: random
+  n_trials: 20
+  time_budget: null
+  cv: auto
+  n_splits: 5
+  holdout: 0.25
+  include_baselines: true
+  ensemble_top_k: 0
+  backend: local
+  n_jobs: 1
+  random_state: 1
+  max_class_levels: 20
+  refit_full: false
+
+postprocess: []

@@ -1,0 +1,15 @@
+# Segmentation: no target, frequency encoding for categoricals, scaled numerics.
+extends: _defaults
+preset_version: 1
+task: clustering
+features:
+  numeric:
+    impute: { strategy: median, add_indicator: false }
+    scale: standard
+  categorical:
+    encode: { low: onehot, high: frequency, cutoff: 10 }
+candidates:
+  clustering: [kmeans, gaussian_mixture, birch, agglomerative]
+optimize:
+  scoring: [silhouette, calinski_harabasz, davies_bouldin]
+  refit_metric: silhouette

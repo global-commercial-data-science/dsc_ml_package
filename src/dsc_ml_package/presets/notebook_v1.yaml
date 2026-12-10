@@ -1,0 +1,31 @@
+# Reproduces "E-2-E model Optimizer.ipynb": the original Preprocess + modelEvaluator behaviour.
+extends: _defaults
+preset_version: 1
+rows: []
+columns:
+  - drop_sparse_columns: { max_missing: 0.5 }
+  - drop_identifiers: { unique_ratio: 0.95, numeric_rule: unique_ratio }   # notebook rule
+  - drop_constant: {}
+features:
+  numeric:
+    impute: { strategy: mean, add_indicator: false }
+    scale: minmax
+  categorical:
+    rare: null
+    impute: { strategy: most_frequent }
+    encode: { low: onehot, high: onehot, cutoff: 15, max_categories: 20 }
+  datetime:
+    parts: [year, month, day, dayofweek]
+    cyclical: false
+selection:
+  - drop_correlated: { method: pearson, threshold: 0.95 }
+candidates:
+  binary: [random_forest, { svm: { calibrate: true } }]
+  multiclass: [random_forest, { svm: { calibrate: true } }]
+  regression: [random_forest, { svr: { scale_target: true } }]
+optimize:
+  search: random
+  n_trials: 10
+  n_splits: 3
+  holdout: 0.25
+  include_baselines: true
