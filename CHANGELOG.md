@@ -32,4 +32,5 @@ All notable changes to this project are documented here. Versions follow [Semant
 - Internal release workflow: version tags create a GitHub Release with the wheel and sdist attached. Uploads to a package index and a Snowflake stage are optional.
 
 ### Scope
+- Python 3.10+ (3.9 is end of life and has no build on the Ubuntu 26.04 GitHub runners). CI tests 3.10–3.13.
 - Tabular data only. Image and text classification are out of scope.

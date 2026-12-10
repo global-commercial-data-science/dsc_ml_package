@@ -7,7 +7,7 @@ name = "dsc-ml-package"
 dynamic = ["version"]
 description = "Composable AutoML building blocks (transformers, models, optimizer) with Snowflake registry, deployment, monitoring and alerting."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "Proprietary" }
 authors = [{ name = "Data Science Platform Team" }]
 classifiers = [
@@ -68,7 +68,7 @@ filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
 
 [tool.ruff]
 line-length = 125
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
